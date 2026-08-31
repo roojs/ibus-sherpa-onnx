@@ -9,8 +9,6 @@ splits to our own audio-stream quiet detector.
 **Multilingual:** English plus many other languages (Spanish, French, German,
 Japanese, Chinese, and more) via preferences.
 
-**Distro note:** These packages target **Ubuntu 25.04** (and similar). Older Ubuntu (e.g. 24.04) does not have the ONNX packages in the archive.
-
 ## Demo
 
 Dictation in action:
@@ -21,83 +19,63 @@ Install and first-time setup:
 
 <video src="https://github.com/user-attachments/assets/02104d53-0d63-4204-8baa-2e6bfe6a7c2f" controls width="100%"></video>
 
-## Install on Ubuntu / Debian
+## Install
 
-Follow every step in order. Do not skip ahead.
+Packages are published from [roojs/repos](https://github.com/roojs/repos)
+at **https://roojs.github.io/repos/**. The speech library
+(`libsherpa-onnx-c-api`) is in the same repository and is pulled in as a
+dependency.
 
-### Step 1 — Install system packages
+### APT (Debian / Ubuntu)
 
-Open a terminal and run:
+Debian 13 (`trixie`). Ubuntu 25.04 (`plucky`), 25.10 (`questing`), 26.04
+(`resolute`). Architecture: `amd64`.
+
+Add the signing key and the sources file, replacing `@suite@` with your
+suite from `lsb_release -cs`:
 
 ```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://roojs.github.io/repos/key.gpg \
+  | sudo gpg --dearmor -o /etc/apt/keyrings/roojs.gpg
+
+curl -fsSL https://roojs.github.io/repos/sources \
+  | sed "s/@suite@/$(lsb_release -cs)/" \
+  | sudo tee /etc/apt/sources.list.d/roojs.sources
+
 sudo apt update
-sudo apt install \
-  ibus \
-  libonnxruntime1.21 \
-  libgtk-4-1 \
-  libgtk-4-bin \
-  libadwaita-1-0 \
-  libsoup-3.0-0 \
-  libjson-glib-1.0-0 \
-  libarchive13t64 \
-  libibus-1.0-5 \
-  libgee-0.8-2 \
-  libicu76 \
-  libatspi2.0-0t64 \
-  libgstreamer1.0-0 \
-  libgstreamer-plugins-base1.0-0 \
-  gstreamer1.0-plugins-base \
-  gstreamer1.0-plugins-good \
-  gstreamer1.0-pipewire \
-  pkexec \
-  polkitd
+sudo apt install ibus-sherpa-onnx
 ```
 
-Wait until that finishes with no errors before continuing.
+### DNF (Fedora)
 
-### Step 2 — Download the speech library
-
-1. Open this page in your browser:  
-   https://github.com/roojs/sherpa-onnx/releases/latest
-2. Scroll to **Assets**.
-3. Click to download **exactly** this file:  
-   `libsherpa-onnx-c-api1_1.13.4-roojs3_amd64.deb`
-4. **Do not** download `libsherpa-onnx-c-api-dev_...`, `...dbgsym...`, or any `.ddeb`.
-5. Save it in your **Downloads** folder.
-
-### Step 3 — Download this input method
-
-1. Open:  
-   https://github.com/roojs/ibus-sherpa-onnx/releases/latest
-2. Under **Assets**, download **exactly** this file:  
-   `ibus-sherpa-onnx_0.3.5-1_amd64.deb`
-3. Save it in the **same Downloads** folder.
-
-You should now have **two** `.deb` files in Downloads.
-
-### Step 4 — Install the two downloads (library first)
-
-In the terminal:
+Fedora 44.
 
 ```bash
-cd ~/Downloads
-sudo dpkg -i libsherpa-onnx-c-api1_1.13.4-roojs3_amd64.deb
-sudo dpkg -i ibus-sherpa-onnx_0.3.5-1_amd64.deb
+sudo curl -fsSL https://roojs.github.io/repos/key.gpg \
+  -o /etc/pki/rpm-gpg/RPM-GPG-KEY-roojs
+sudo curl -fsSL https://roojs.github.io/repos/repo \
+  -o /etc/yum.repos.d/roojs.repo
+sudo dnf makecache
+sudo dnf install ibus-sherpa-onnx
 ```
 
-Both commands should finish without “dependency problems”.  
-If either fails, go back to **Step 1** and make sure every package installed, then run Step 4 again.
+More details (supported suites, package list, and repository layout) are on
+the [roojs package repositories](https://roojs.github.io/repos/) page.
 
-### Step 5 — Choose a speech model (one-time setup)
+To build from source instead, see [BUILD.md](BUILD.md).
+
+## First-time setup
 
 ```bash
 ibus-setup-sherpa-onnx
 ```
 
-A window opens. Choose a **language**, pick a model, and close the window.  
-It downloads about **440 MB**, may ask for your password, turns Sherpa on as your input method, and restarts IBus.
+A window opens. Choose a **language**, pick a model, and close the window.
+It downloads about **440 MB**, may ask for your password, turns Sherpa on as
+your input method, and restarts IBus.
 
-### Step 6 — Use it
+## Use it
 
 1. Click in any text field (browser, editor, chat, ...).
 2. Press **Ctrl+Shift+Space** to start listening.
@@ -106,71 +84,12 @@ It downloads about **440 MB**, may ask for your password, turns Sherpa on as you
 
 **Super+Space** still switches between input methods if you have more than one.
 
----
-
-## Install on Fedora
-
-### Step 1 — Install system packages
-
-```bash
-sudo dnf install \
-  ibus \
-  onnxruntime \
-  gtk4 \
-  libadwaita \
-  libsoup3 \
-  json-glib \
-  libarchive \
-  libgee \
-  libicu \
-  at-spi2-core \
-  gstreamer1-plugins-base \
-  gstreamer1-plugins-good \
-  gstreamer1-plugin-pipewire \
-  polkit
-```
-
-### Step 2 — Download the speech library
-
-1. Open: https://github.com/roojs/sherpa-onnx/releases/latest  
-2. Under **Assets**, download **exactly** this file:  
-   `libsherpa-onnx-c-api-1.13.4-roojs3.fc44.x86_64.rpm`  
-3. **Do not** download `...-devel...`, `...debuginfo...`, or `...debugsource...` files.  
-4. Save in **Downloads**.
-
-### Step 3 — Download this input method
-
-1. Open: https://github.com/roojs/ibus-sherpa-onnx/releases/latest  
-2. Download **exactly** this file:  
-   `ibus-sherpa-onnx-0.3.5-1.fc44.x86_64.rpm`  
-3. Save in **Downloads**.
-
-### Step 4 — Install both (library first)
-
-```bash
-cd ~/Downloads
-sudo dnf install ./libsherpa-onnx-c-api-1.13.4-roojs3.fc44.x86_64.rpm
-sudo dnf install ./ibus-sherpa-onnx-0.3.5-1.fc44.x86_64.rpm
-```
-
-### Step 5 — Choose a speech model
-
-```bash
-ibus-setup-sherpa-onnx
-```
-
-### Step 6 — Use it
-
-**Ctrl+Shift+Space** to start/stop listening in a text field.
-
----
-
 ## Uninstall
 
 **Ubuntu / Debian:**
 
 ```bash
-sudo dpkg -r ibus-sherpa-onnx
+sudo apt remove ibus-sherpa-onnx
 ibus restart
 ```
 
@@ -183,13 +102,10 @@ ibus restart
 
 (`ibus restart` clears the old engine from your current login session.)
 
----
-
 ## Notes
 
 - Speech models are **not** inside the packages; the setup window downloads them.
 - Settings: `~/.config/ibus-sherpa-onnx/settings.ini`.
-- Building from source: [BUILD.md](BUILD.md).
 
 ## Artificial Intelligence Usage
 
