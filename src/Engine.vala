@@ -411,7 +411,7 @@ namespace IBSO
 		 */
 		public void on_endpoint(string text)
 		{
-			if (this.transcriber == null || !this.transcriber.listening) {
+			if (this.transcriber == null) {
 				return;
 			}
 			this.saw_partial = false;
@@ -512,8 +512,8 @@ namespace IBSO
 		}
 
 		/**
-		 * Start or stop the mic. Stopping commits {@link Transcriber.last_text}
-		 * when a real partial was shown, unless ''commit_pending'' is false
+		 * Start or stop the mic. Stopping lets the worker drain the encoder
+		 * tail and commit that, unless ''commit_pending'' is false
 		 * (client {@link reset} / Post churn).
 		 *
 		 * @param listening desired mic state
@@ -544,16 +544,12 @@ namespace IBSO
 
 			GLib.debug("listening OFF (has_focus=%s commit_pending=%s)",
 				this.has_focus.to_string(), commit_pending.to_string());
-			var pending = "";
-			if (commit_pending && this.saw_partial) {
-				pending = this.transcriber.last_text;
-			}
-			this.transcriber.stop(pending);
+			/* Worker drains the encoder tail, then commits. A snapshot of
+			 * last_text here is missing the last word still in the chunk.
+			 * commit_pending false (client reset) discards that tail. */
+			this.transcriber.stop("", !commit_pending);
 			this.stop_preedit_animation();
 			this.saw_partial = false;
-			if (pending != "") {
-				this.commit_text(new IBus.Text.from_string(pending + " "));
-			}
 			this.update_preedit_text(new IBus.Text.from_string(""), 0, false);
 			this.hide_preedit_text();
 			this.prop.set_label(new IBus.Text.from_string("Mic off"));

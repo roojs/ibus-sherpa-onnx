@@ -128,10 +128,10 @@ namespace IBSO
 		 *
 		 * @param pending stop partial to commit (may be empty)
 		 */
-		public void flush(string pending = "")
+		public void flush(string pending = "", bool discard = false)
 		{
 			this.session.record_flush(pending);
-			this.queue_flush(pending);
+			this.queue_flush(pending, discard);
 		}
 
 		/** Open a recording session when {@link save}, log reset, start mic. */
@@ -151,14 +151,14 @@ namespace IBSO
 		 *
 		 * @param pending unfinished partial from the engine (may be empty)
 		 */
-		public void stop(string pending = "")
+		public void stop(string pending = "", bool discard = false)
 		{
 			if (!this.listening) {
 				return;
 			}
 			var recorded = this.session.recording;
 			this.stop_mic();
-			this.flush(pending);
+			this.flush(pending, discard);
 			if (!recorded) {
 				return;
 			}

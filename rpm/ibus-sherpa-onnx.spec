@@ -4,7 +4,7 @@
 # https://github.com/roojs/sherpa-onnx/releases
 
 Name:           ibus-sherpa-onnx
-Version:        0.3.5,
+Version:        0.3.6
 Release:        1%{?dist}
 Summary:        IBus speech dictation engine using sherpa-onnx
 License:        LGPLv3+
@@ -90,6 +90,9 @@ fi
 %{_datadir}/polkit-1/actions/org.roojs.ibus-sherpa-onnx.policy
 
 %changelog
+* Thu Sep 24 2026 Alan Knowles <alan@roojs.com> - 0.3.6-1
+- Commit a phrase after ~0.5 s quiet; flush the recognizer tail on mic stop.
+
 * Sat Aug 22 2026 Alan Knowles <alan@roojs.com> - 0.3.5-1
 - Share one recognizer per engine process (stop leaking a model per context).
 

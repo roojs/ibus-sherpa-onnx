@@ -59,8 +59,8 @@ namespace IBSO
 		/** Peak below this counts as definitive quiet (float PCM in [-1, 1]). */
 		private const float QUIET_FLOOR = 0.02f;
 
-		/** Commit after this much trailing quiet (~1.2 s at 16 kHz; band ~0.8–1.4). */
-		private const int QUIET_SAMPLES = (int) (1.2 * 16000);
+		/** Commit after this much trailing quiet (~0.5 s at 16 kHz). */
+		private const int QUIET_SAMPLES = (int) (0.5 * 16000);
 
 		/**
 		 * Mic appsink PCM handler. {@link Capture} sets this to {@link Capture.push}
@@ -257,9 +257,20 @@ namespace IBSO
 
 			if (chunk.flush) {
 				this.note_feed('F', null);
-				/* Match listen stop(): commit stop partial when set, else
-				 * current hypothesis — never input_finished() (changes the line). */
-				var commit = chunk.flush_pending != "" ? chunk.flush_pending : this.hypothesis;
+				var commit = "";
+				if (!chunk.flush_discard) {
+					/* Pad the encoder's right-context and decode the tail so the
+					 * last word is in the hypothesis before we commit. */
+					this.stream.input_finished();
+					while (this.recognizer.is_ready(this.stream) == 1) {
+						this.recognizer.decode(this.stream);
+					}
+					var tail = this.recognizer.get_result(this.stream);
+					if (tail.text != "") {
+						this.hypothesis = tail.text;
+					}
+					commit = chunk.flush_pending != "" ? chunk.flush_pending : this.hypothesis;
+				}
 				var emit_done = chunk.flush_finished;
 				GLib.Idle.add(() => {
 					this.last_text = "";
@@ -353,7 +364,7 @@ namespace IBSO
 
 		/**
 		 * Trailing quiet on PCM: peak below {@link QUIET_FLOOR} accumulates;
-		 * true after {@link QUIET_SAMPLES} (~1.2 s). Same audio ⇒ same splits.
+		 * true after {@link QUIET_SAMPLES} (~0.5 s). Same audio ⇒ same splits.
 		 */
 		private bool pcm_quiet_endpoint(float[] samples)
 		{
@@ -449,9 +460,9 @@ namespace IBSO
 		 *
 		 * @param pending stop partial to commit (may be empty)
 		 */
-		protected void queue_flush(string pending = "")
+		protected void queue_flush(string pending = "", bool discard = false)
 		{
-			this.audio_queue.push(new PcmChunk.for_flush(pending, true));
+			this.audio_queue.push(new PcmChunk.for_flush(pending, true, discard));
 		}
 
 		/** Start mic capture (main loop). Idempotent. Caller queues {@link queue_reset} first. */

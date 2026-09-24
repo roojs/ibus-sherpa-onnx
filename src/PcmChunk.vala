@@ -40,6 +40,8 @@ namespace IBSO
 		public string flush_pending;
 		/** Emit {@link Transcriber.flushed} after this flush. */
 		public bool flush_finished;
+		/** Drop the hypothesis (client reset). Do not commit. */
+		public bool flush_discard;
 
 		public PcmChunk(owned float[] samples)
 		{
@@ -49,6 +51,7 @@ namespace IBSO
 			this.session_end = false;
 			this.flush_pending = "";
 			this.flush_finished = false;
+			this.flush_discard = false;
 		}
 
 		public PcmChunk.for_reset()
@@ -59,13 +62,15 @@ namespace IBSO
 			this.session_end = false;
 			this.flush_pending = "";
 			this.flush_finished = false;
+			this.flush_discard = false;
 		}
 
 		/**
 		 * @param pending stop partial to commit (may be empty)
 		 * @param finished emit {@link Transcriber.flushed} after Idle
+		 * @param discard drop the hypothesis; do not commit
 		 */
-		public PcmChunk.for_flush(string pending = "", bool finished = true)
+		public PcmChunk.for_flush(string pending = "", bool finished = true, bool discard = false)
 		{
 			this.samples = {};
 			this.reset = false;
@@ -73,6 +78,7 @@ namespace IBSO
 			this.session_end = false;
 			this.flush_pending = pending;
 			this.flush_finished = finished;
+			this.flush_discard = discard;
 		}
 
 		public PcmChunk.for_session_end()
@@ -83,6 +89,7 @@ namespace IBSO
 			this.session_end = true;
 			this.flush_pending = "";
 			this.flush_finished = false;
+			this.flush_discard = false;
 		}
 	}
 }

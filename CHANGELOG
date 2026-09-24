@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.6 - 2026-09-24
+
+- End of a phrase commits after ~0.5 s of quiet instead of ~1.2 s.
+- Stopping the mic flushes the recognizer tail (`input_finished`) and commits
+  that text, so the last word is not dropped with a stale partial. Client
+  reset still discards the partial.
+
 ## 0.3.5 - 2026-08-22
 
 - One recognizer per engine process: IBus still constructs an Engine object
