@@ -1,7 +1,7 @@
 project(
   'ibus-sherpa-onnx',
   ['c', 'cpp', 'vala'],
-  version: '0.3.6',
+  version: '0.3.7',
   meson_version: '>= 1.0.0',
   default_options: [
     'warning_level=1',

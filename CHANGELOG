@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.7 - 2026-09-26
+
+- The 1120 ms model only emits after a full ~1.2 s window. A ~0.5 s
+  pause was committing and resetting while the last word was still
+  inside that window, so the word was dropped. A one-word phrase said
+  a moment later could vanish the same way.
+- `input_finished` does not open that window, and it closes the stream,
+  so speech a few seconds later was ignored.
+- A pause now feeds silence until one decode runs, commits that text
+  (including the last word), and leaves the stream open for the next
+  phrase. Mic stop uses the same silence pad. Client reset still
+  discards the partial.
+
 ## 0.3.6 - 2026-09-24
 
 - End of a phrase commits after ~0.5 s of quiet instead of ~1.2 s.

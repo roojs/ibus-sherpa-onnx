@@ -59,6 +59,9 @@ namespace IBSO
 		/** Peak below this counts as definitive quiet (float PCM in [-1, 1]). */
 		private const float QUIET_FLOOR = 0.02f;
 
+		/** True after a loud chunk in this segment (worker only). */
+		private bool voiced = false;
+
 		/** Commit after this much trailing quiet (~0.5 s at 16 kHz). */
 		private const int QUIET_SAMPLES = (int) (0.5 * 16000);
 
@@ -240,6 +243,7 @@ namespace IBSO
 				this.hypothesis = "";
 				this.partial_updates = 0;
 				this.quiet_samples = 0;
+				this.voiced = false;
 				this.segment_start_us = GLib.get_monotonic_time();
 				return;
 			}
@@ -252,6 +256,7 @@ namespace IBSO
 				this.hypothesis = "";
 				this.partial_updates = 0;
 				this.quiet_samples = 0;
+				this.voiced = false;
 				return;
 			}
 
@@ -259,15 +264,26 @@ namespace IBSO
 				this.note_feed('F', null);
 				var commit = "";
 				if (!chunk.flush_discard) {
-					/* Pad the encoder's right-context and decode the tail so the
-					 * last word is in the hypothesis before we commit. */
-					this.stream.input_finished();
-					while (this.recognizer.is_ready(this.stream) == 1) {
-						this.recognizer.decode(this.stream);
-					}
-					var tail = this.recognizer.get_result(this.stream);
-					if (tail.text != "") {
-						this.hypothesis = tail.text;
+					/* 121-frame window (~1.2 s). Silence until one decode.
+					 * Keep the stream so the next phrase is heard. */
+					if (this.voiced) {
+						var padded = 0;
+						while (padded < 20800) {
+							var zeros = new float[1600];
+							this.stream.accept_waveform(16000, zeros);
+							padded += 1600;
+							if (this.recognizer.is_ready(this.stream) != 1) {
+								continue;
+							}
+							while (this.recognizer.is_ready(this.stream) == 1) {
+								this.recognizer.decode(this.stream);
+							}
+							break;
+						}
+						var tail = this.recognizer.get_result(this.stream);
+						if (tail.text != "") {
+							this.hypothesis = tail.text;
+						}
 					}
 					commit = chunk.flush_pending != "" ? chunk.flush_pending : this.hypothesis;
 				}
@@ -290,6 +306,7 @@ namespace IBSO
 				this.hypothesis = "";
 				this.partial_updates = 0;
 				this.quiet_samples = 0;
+				this.voiced = false;
 				return;
 			}
 
@@ -321,6 +338,29 @@ namespace IBSO
 				return;
 			}
 
+			/* 121-frame window (~1.2 s). A 0.5 s pause is shorter, so
+			 * the last word is still inside it. Feed silence until
+			 * one decode. Leave the stream open for the next word. */
+			if (this.voiced) {
+				var padded = 0;
+				while (padded < 20800) {
+					var zeros = new float[1600];
+					this.stream.accept_waveform(16000, zeros);
+					padded += 1600;
+					if (this.recognizer.is_ready(this.stream) != 1) {
+						continue;
+					}
+					while (this.recognizer.is_ready(this.stream) == 1) {
+						this.recognizer.decode(this.stream);
+					}
+					break;
+				}
+			}
+			var tail = this.recognizer.get_result(this.stream);
+			if (tail.text != "") {
+				this.hypothesis = tail.text;
+			}
+
 			if (this.hypothesis == "") {
 				this.recognizer.reset(this.stream);
 				if (this.stream_language != "") {
@@ -329,6 +369,7 @@ namespace IBSO
 				this.hypothesis = "";
 				this.partial_updates = 0;
 				this.quiet_samples = 0;
+				this.voiced = false;
 				this.segment_start_us = GLib.get_monotonic_time();
 				return;
 			}
@@ -339,10 +380,10 @@ namespace IBSO
 			var wall_s = (GLib.get_monotonic_time() - this.segment_start_us) / 1000000.0;
 			var partials = this.partial_updates;
 			GLib.Idle.add(() => {
-				this.last_token_count = (int) result.count;
+				this.last_token_count = (int) tail.count;
 				this.last_audio_s = 0.0;
-				if (result.timestamps != null && result.count > 0) {
-					this.last_audio_s = Math.fmax(0.0, result.timestamps[result.count - 1] - result.timestamps[0]);
+				if (tail.timestamps != null && tail.count > 0) {
+					this.last_audio_s = Math.fmax(0.0, tail.timestamps[tail.count - 1] - tail.timestamps[0]);
 				}
 				this.last_wall_s = wall_s;
 				this.last_partial_count = partials;
@@ -359,6 +400,7 @@ namespace IBSO
 			this.hypothesis = "";
 			this.partial_updates = 0;
 			this.quiet_samples = 0;
+			this.voiced = false;
 			this.segment_start_us = GLib.get_monotonic_time();
 		}
 
@@ -376,6 +418,7 @@ namespace IBSO
 				}
 			}
 			if (peak >= QUIET_FLOOR) {
+				this.voiced = true;
 				this.quiet_samples = 0;
 				return false;
 			}
