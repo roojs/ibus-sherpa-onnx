@@ -21,15 +21,25 @@ namespace IBSO.Setup
 	private static GLib.FileStream? debug_log_file = null;
 	private static bool debug_log_in_progress = false;
 
+	/** When true (''--debug''), messages go to stderr and the cache debug log. */
+	private static bool debug_on = false;
+
 	/**
-	 * Writes to ''~/.cache/ibus-sherpa-onnx/ibus-setup-sherpa-onnx.debug.log''.
+	 * With ''--debug'', writes stderr and
+	 * ''~/.cache/ibus-sherpa-onnx/ibus-setup-sherpa-onnx.debug.log''.
+	 * Otherwise the normal GLib handler runs and no cache log is created.
 	 */
-	private static void debug_log(GLib.LogLevelFlags level, string message)
+	private static void debug_log(string in_domain, GLib.LogLevelFlags level, string message)
 	{
 		if (debug_log_in_progress) {
 			return;
 		}
+		if (!debug_on && !Application.opt_debug) {
+			GLib.Log.default_handler(in_domain, level, message);
+			return;
+		}
 		var timestamp = (new GLib.DateTime.now_local()).format("%H:%M:%S.%f");
+		GLib.stderr.printf(timestamp + ": " + level.to_string() + " : " + in_domain + " : " + message + "\n");
 		debug_log_in_progress = true;
 		if (debug_log_file == null) {
 			var log_dir = GLib.Path.build_filename(
@@ -58,11 +68,18 @@ namespace IBSO.Setup
 	 *
 	 * {{{
 	 *   ./build/ibus-setup-sherpa-onnx
+	 *   ./build/ibus-setup-sherpa-onnx --debug
 	 * }}}
 	 */
 	public class Application : Adw.Application
 	{
 		public Config config;
+		public static bool opt_debug = false;
+
+		private const GLib.OptionEntry[] options = {
+			{ "debug", 'd', 0, OptionArg.NONE, ref opt_debug, "Enable debug output", null },
+			{ null }
+		};
 
 		public Application()
 		{
@@ -70,9 +87,16 @@ namespace IBSO.Setup
 				application_id: "org.roojs.ibus-setup-sherpa-onnx",
 				flags: GLib.ApplicationFlags.DEFAULT_FLAGS
 			);
+			this.add_main_option_entries(options);
 			GLib.Log.set_default_handler((dom, lvl, msg) => {
-				debug_log(lvl, msg);
+				debug_log(dom != null ? dom : "", lvl, msg);
 			});
+		}
+
+		public override void startup()
+		{
+			base.startup();
+			debug_on = opt_debug;
 		}
 
 		public override void activate()
@@ -80,6 +104,12 @@ namespace IBSO.Setup
 			base.activate();
 			if (this.config == null) {
 				this.config = Config.load();
+			}
+			try {
+				if (this.config.key_file.get_boolean("general", "debug")) {
+					debug_on = true;
+				}
+			} catch (GLib.Error err) {
 			}
 			var win = this.active_window as Gtk.Window;
 			if (win == null) {

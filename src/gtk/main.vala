@@ -38,7 +38,8 @@ int main(string[] args)
 			var save = false;
 #if IBSO_DEBUG_RECORDINGS
 			try {
-				save = config.key_file.get_boolean("general", "debug-recordings");
+				save = config.key_file.get_boolean("general", "debug")
+					&& config.key_file.get_boolean("general", "debug-recordings");
 			} catch (GLib.Error err) {
 			}
 #endif

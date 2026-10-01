@@ -80,6 +80,7 @@ namespace IBSO
 				config.key_file.set_boolean("general", "notifications", false);
 				config.key_file.set_boolean("general", "preedit-animation", true);
 				config.key_file.set_boolean("general", "mute-speakers", true);
+				config.key_file.set_boolean("general", "debug", false);
 #if IBSO_DEBUG_RECORDINGS
 				config.key_file.set_boolean("general", "debug-recordings", false);
 #endif
@@ -97,6 +98,9 @@ namespace IBSO
 			}
 			if (!config.key_file.has_key("general", "mute-speakers")) {
 				config.key_file.set_boolean("general", "mute-speakers", true);
+			}
+			if (!config.key_file.has_key("general", "debug")) {
+				config.key_file.set_boolean("general", "debug", false);
 			}
 #if IBSO_DEBUG_RECORDINGS
 			if (!config.key_file.has_key("general", "debug-recordings")) {

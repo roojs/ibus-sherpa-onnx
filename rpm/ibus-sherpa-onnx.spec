@@ -4,7 +4,7 @@
 # https://github.com/roojs/sherpa-onnx/releases
 
 Name:           ibus-sherpa-onnx
-Version:        0.3.7
+Version:        0.3.8
 Release:        1%{?dist}
 Summary:        IBus speech dictation engine using sherpa-onnx
 License:        LGPLv3+
@@ -90,6 +90,9 @@ fi
 %{_datadir}/polkit-1/actions/org.roojs.ibus-sherpa-onnx.policy
 
 %changelog
+* Thu Oct 1 2026 Alan Knowles <alan@roojs.com> - 0.3.8-1
+- Debug logging and the Debug tab stay off until Turn debugging on.
+
 * Sat Sep 26 2026 Alan Knowles <alan@roojs.com> - 0.3.7-1
 - On a pause, feed silence so the 1120 ms chunk emits the last word.
 

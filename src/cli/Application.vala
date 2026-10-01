@@ -21,15 +21,16 @@ namespace IBSO.Cli
 	private static GLib.FileStream? debug_log_file = null;
 	private static bool debug_log_in_progress = false;
 
-	/** When true, debug-level messages go to stderr (file always receives them). */
+	/** When true (''--debug''), messages go to stderr and the cache debug log. */
 	public static bool debug_on = false;
 
 	/** When true, critical log messages abort via {@link GLib.error}. */
 	public static bool debug_critical_enabled = false;
 
 	/**
-	 * Writes to ''~/.cache/ibus-sherpa-onnx/sherpa-onnx-mic.debug.log''
-	 * (and stderr when debug is on).
+	 * With ''--debug'', writes stderr and
+	 * ''~/.cache/ibus-sherpa-onnx/sherpa-onnx-mic.debug.log''.
+	 * Otherwise the normal GLib handler runs and no cache log is created.
 	 *
 	 * Same pattern as {@link IBSO.debug_log}.
 	 */
@@ -39,15 +40,17 @@ namespace IBSO.Cli
 			return;
 		}
 
-		var timestamp = (new GLib.DateTime.now_local()).format("%H:%M:%S.%f");
-		var should_output = debug_on || (level & GLib.LogLevelFlags.LEVEL_CRITICAL) != 0;
-		if (should_output) {
-			GLib.stderr.printf(timestamp + ": " + level.to_string() + " : " + in_domain + " : " + message + "\n");
-		}
-
 		if ((level & GLib.LogLevelFlags.LEVEL_CRITICAL) != 0 && debug_critical_enabled) {
 			GLib.error("Critical warning: [" + in_domain + "] " + message);
 		}
+
+		if (!debug_on && !Application.opt_debug) {
+			GLib.Log.default_handler(in_domain, level, message);
+			return;
+		}
+
+		var timestamp = (new GLib.DateTime.now_local()).format("%H:%M:%S.%f");
+		GLib.stderr.printf(timestamp + ": " + level.to_string() + " : " + in_domain + " : " + message + "\n");
 
 		debug_log_in_progress = true;
 		if (debug_log_file == null) {
@@ -178,12 +181,19 @@ namespace IBSO.Cli
 				language = language
 			};
 			var config = IBSO.Config.load();
+			try {
+				if (config.key_file.get_boolean("general", "debug")) {
+					debug_on = true;
+				}
+			} catch (GLib.Error err) {
+			}
 			var save = false;
 #if IBSO_DEBUG_RECORDINGS
 			save = opt_wav == "";
 			if (save) {
 				try {
-					save = config.key_file.get_boolean("general", "debug-recordings");
+					save = config.key_file.get_boolean("general", "debug")
+						&& config.key_file.get_boolean("general", "debug-recordings");
 				} catch (GLib.Error err) {
 					save = false;
 				}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.8 - 2026-10-01
+
+- Debug logs are no longer written on every run. They go to
+  `~/.cache/ibus-sherpa-onnx/` only with `--debug` or when Preferences
+  “Turn debugging on” is set (General, under Mute speakers while listening).
+- That switch also shows the Debug tab. It stays hidden otherwise. Closing
+  Preferences restarts IBus so the engine follows the switch.
+- Listen-session recordings stay off unless both that switch and
+  “Save debug recordings” are on.
+
 ## 0.3.7 - 2026-09-26
 
 - The 1120 ms model only emits after a full ~1.2 s window. A ~0.5 s

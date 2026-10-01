@@ -19,8 +19,9 @@
 namespace IBSO.Setup
 {
 	/**
-	 * Preferences: General, Voice commands, and About tabs
-	 * (Debug tab when built with ''-Ddebug_recordings=true'').
+	 * Preferences: General, Voice commands, and About tabs.
+	 * The Debug tab is shown when ''general/debug'' (Turn debugging on) is set
+	 * and the build includes debug recordings.
 	 * Standalone {@link Adw.Window} with {@link Adw.ViewStack} pages — RooTerm
 	 * ''Dialog.Preferences'' shell.
 	 *
@@ -73,6 +74,11 @@ namespace IBSO.Setup
 				"Preedit listening animation", "Show . .. ... while waiting for speech"), general);
 			this.add("mute-speakers", new RowSwitch(this.config, "mute-speakers",
 				"Mute speakers while listening", "Silence system audio output during dictation"), general);
+			this.add("debug", new RowSwitch(this.config, "debug",
+				"Turn debugging on", "Write a debug log and show the Debug tab"), general);
+			((RowSwitch) this.rows.get("debug")).sw.notify["active"].connect(() => {
+				debug_on = Application.opt_debug || ((RowSwitch) this.rows.get("debug")).sw.active;
+			});
 			var models = new Adw.PreferencesGroup() {
 				title = "Select model",
 				description = "Closing installs or switches to the selection"
@@ -228,8 +234,16 @@ namespace IBSO.Setup
 			this.pages.add_titled_with_icon(voice_page, "voice", "Voice commands",
 				"audio-input-microphone-symbolic");
 #if IBSO_DEBUG_RECORDINGS
-			this.pages.add_titled_with_icon(debug_page, "debug", "Debug",
+			var debug_tab = this.pages.add_titled_with_icon(debug_page, "debug", "Debug",
 				"applications-engineering-symbolic");
+			debug_tab.visible = false;
+			((RowSwitch) this.rows.get("debug")).sw.notify["active"].connect(() => {
+				debug_tab.visible = ((RowSwitch) this.rows.get("debug")).sw.active;
+				if (debug_tab.visible || this.pages.visible_child_name != "debug") {
+					return;
+				}
+				this.pages.visible_child_name = "general";
+			});
 #endif
 			this.pages.add_titled_with_icon(about_page, "about", "About",
 				"help-about-symbolic");

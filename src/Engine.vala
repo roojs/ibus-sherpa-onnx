@@ -365,7 +365,8 @@ namespace IBSO
 				var save = false;
 #if IBSO_DEBUG_RECORDINGS
 				try {
-					save = Engine.config.key_file.get_boolean("general", "debug-recordings");
+					save = Engine.config.key_file.get_boolean("general", "debug")
+						&& Engine.config.key_file.get_boolean("general", "debug-recordings");
 				} catch (GLib.Error err) {
 				}
 #endif

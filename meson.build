@@ -1,7 +1,7 @@
 project(
   'ibus-sherpa-onnx',
   ['c', 'cpp', 'vala'],
-  version: '0.3.7',
+  version: '0.3.8',
   meson_version: '>= 1.0.0',
   default_options: [
     'warning_level=1',
@@ -43,7 +43,8 @@ add_project_arguments(
   language: 'vala',
 )
 
-# Debug recordings / Browse (off by default — not in normal packages).
+# Debug recordings / Browse (compiled by default). The Debug tab stays hidden
+# until Preferences “Turn debugging on”. -Ddebug_recordings=false omits it.
 debug_recordings = get_option('debug_recordings')
 vala_debug_args = []
 debug_core_sources = []

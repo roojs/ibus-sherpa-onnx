@@ -79,7 +79,7 @@ ninja -C build
 Default build is the IBus engine + Preferences only. Optional sideline demos:
 
 ```bash
-meson setup build -Dcli=true -Dgtk_demo=true -Ddebug_recordings=true
+meson setup build -Dcli=true -Dgtk_demo=true
 ninja -C build
 ```
 
@@ -92,8 +92,9 @@ Binaries under `build/`:
 | `sherpa-onnx-mic` | `-Dcli=true` | no | CLI mic → stdout smoke test |
 | `sherpa-onnx-gtk` | `-Dgtk_demo=true` | no | GTK composer demo |
 
-Debug listen recordings + Preferences **Debug** tab / Browse are **off** unless
-`-Ddebug_recordings=true` (sources under `src/debug/` are not compiled otherwise).
+Debug listen recordings and the Preferences **Debug** tab are compiled in.
+The tab stays hidden until **Turn debugging on** (under Mute speakers while
+listening). `-Ddebug_recordings=false` leaves those sources out of the build.
 
 Install into `/usr` (optional; for day-to-day prefer the `.deb`):
 

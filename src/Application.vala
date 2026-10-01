@@ -21,14 +21,16 @@ namespace IBSO
 	private static GLib.FileStream? debug_log_file = null;
 	private static bool debug_log_in_progress = false;
 
-	/** When true, debug-level messages go to stderr (file always receives them). */
+	/** When true (''--debug''), messages go to stderr and the cache debug log. */
 	public static bool debug_on = false;
 
 	/** When true, critical log messages abort via {@link GLib.error}. */
 	public static bool debug_critical_enabled = false;
 
 	/**
-	 * Writes to ''~/.cache/ibus-sherpa-onnx/{app_id}.debug.log'' (and stderr when debug is on).
+	 * With ''--debug'', writes stderr and
+	 * ''~/.cache/ibus-sherpa-onnx/{app_id}.debug.log''.
+	 * Otherwise the normal GLib handler runs and no cache log is created.
 	 *
 	 * Same pattern as RooTerm / OLLMchat ''ApplicationInterface.debug_log''.
 	 *
@@ -43,15 +45,17 @@ namespace IBSO
 			return;
 		}
 
-		var timestamp = (new GLib.DateTime.now_local()).format("%H:%M:%S.%f");
-		var should_output = debug_on || (level & GLib.LogLevelFlags.LEVEL_CRITICAL) != 0;
-		if (should_output) {
-			GLib.stderr.printf(timestamp + ": " + level.to_string() + " : " + in_domain + " : " + message + "\n");
-		}
-
 		if ((level & GLib.LogLevelFlags.LEVEL_CRITICAL) != 0 && debug_critical_enabled) {
 			GLib.error("Critical warning: [" + in_domain + "] " + message);
 		}
+
+		if (!debug_on && !Application.opt_debug) {
+			GLib.Log.default_handler(in_domain, level, message);
+			return;
+		}
+
+		var timestamp = (new GLib.DateTime.now_local()).format("%H:%M:%S.%f");
+		GLib.stderr.printf(timestamp + ": " + level.to_string() + " : " + in_domain + " : " + message + "\n");
 
 		debug_log_in_progress = true;
 		if (debug_log_file == null) {
@@ -80,7 +84,8 @@ namespace IBSO
 	 * ''GLib.Application'' host for the Sherpa ONNX IBus engine.
 	 *
 	 * Per-language model pack in ''packs.ini''; prefs in ''settings.ini''.
-	 * Catalog via {@link Models}. ''--debug'' enables stderr logging.
+	 * Catalog via {@link Models}. ''--debug'' or Preferences “Turn debugging on”
+	 * enables stderr and the cache debug log.
 	 *
 	 * == Usage Examples ==
 	 *
@@ -150,6 +155,12 @@ namespace IBSO
 
 			Engine.models = new Models();
 			Engine.config = Config.load();
+			try {
+				if (Engine.config.key_file.get_boolean("general", "debug")) {
+					debug_on = true;
+				}
+			} catch (GLib.Error err) {
+			}
 			Engine.config.seed_pack_from_symlink(Engine.models);
 
 			Engine.bind_hotkey();
