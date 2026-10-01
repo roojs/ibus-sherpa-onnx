@@ -43,26 +43,19 @@ add_project_arguments(
   language: 'vala',
 )
 
-# Debug recordings / Browse (compiled by default). The Debug tab stays hidden
-# until Preferences “Turn debugging on”. -Ddebug_recordings=false omits it.
-debug_recordings = get_option('debug_recordings')
-vala_debug_args = []
-debug_core_sources = []
-debug_ui_sources = []
-if debug_recordings
-  vala_debug_args += ['--define=IBSO_DEBUG_RECORDINGS']
-  debug_core_sources += [
-    'src/debug/Recording.vala',
-    'src/debug/Feed.vala',
-    'src/debug/Replay.vala',
-  ]
-  debug_ui_sources += [
-    'src/debug/Dialog.vala',
-    'src/debug/HistoryItem.vala',
-    'src/debug/History.vala',
-    'src/debug/Stars.vala',
-  ]
-endif
+# Debug recordings / Browse. The Debug tab stays hidden until Preferences
+# “Turn debugging on”.
+debug_core_sources = [
+  'src/debug/Recording.vala',
+  'src/debug/Feed.vala',
+  'src/debug/Replay.vala',
+]
+debug_ui_sources = [
+  'src/debug/Dialog.vala',
+  'src/debug/HistoryItem.vala',
+  'src/debug/History.vala',
+  'src/debug/Stars.vala',
+]
 
 # rapidfuzz-cpp is header-only (cmake package; no .pc). Tiny C ABI for Vala.
 cpp = meson.get_compiler('cpp')
@@ -111,7 +104,7 @@ executable(
   vala_args: [
     '--pkg=posix',
     '--pkg=rapidfuzz',
-  ] + vala_debug_args,
+  ],
   install: true,
   install_dir: get_option('libexecdir'),
 )
@@ -174,7 +167,7 @@ if get_option('cli')
     ],
     vala_args: [
       '--pkg=posix',
-    ] + vala_debug_args,
+    ],
     install: false,
   )
 endif
@@ -238,7 +231,7 @@ executable(
   vala_args: [
     '--pkg=posix',
     '--pkg=rapidfuzz',
-  ] + vala_debug_args,
+  ],
   install: true,
   install_dir: get_option('libexecdir'),
 )
@@ -294,7 +287,7 @@ if get_option('gtk_demo')
     ],
     vala_args: [
       '--pkg=posix',
-    ] + vala_debug_args,
+    ],
     install: false,
   )
 endif

@@ -20,8 +20,7 @@ namespace IBSO.Setup
 {
 	/**
 	 * Preferences: General, Voice commands, and About tabs.
-	 * The Debug tab is shown when ''general/debug'' (Turn debugging on) is set
-	 * and the build includes debug recordings.
+	 * The Debug tab is shown when ''general/debug'' (Turn debugging on) is set.
 	 * Standalone {@link Adw.Window} with {@link Adw.ViewStack} pages — RooTerm
 	 * ''Dialog.Preferences'' shell.
 	 *
@@ -39,9 +38,7 @@ namespace IBSO.Setup
 		private ModelDownload download;
 		private Gtk.Stack stack;
 		private Gtk.Button close_btn;
-#if IBSO_DEBUG_RECORDINGS
 		private Adw.ActionRow browse_row;
-#endif
 		private Gtk.Box prefs_view;
 		private Adw.ViewStack pages;
 		private Adw.Banner _banner;
@@ -195,7 +192,6 @@ namespace IBSO.Setup
 				child = about_extra
 			};
 
-#if IBSO_DEBUG_RECORDINGS
 			var debug_page = new Adw.PreferencesPage() {
 				title = "Debug",
 				icon_name = "applications-engineering-symbolic"
@@ -226,14 +222,12 @@ namespace IBSO.Setup
 				this.browse_row.visible =
 					((RowSwitch) this.rows.get("debug-recordings")).sw.active;
 			});
-#endif
 
 			this.pages = new Adw.ViewStack();
 			this.pages.add_titled_with_icon(general_page, "general", "General",
 				"preferences-system-symbolic");
 			this.pages.add_titled_with_icon(voice_page, "voice", "Voice commands",
 				"audio-input-microphone-symbolic");
-#if IBSO_DEBUG_RECORDINGS
 			var debug_tab = this.pages.add_titled_with_icon(debug_page, "debug", "Debug",
 				"applications-engineering-symbolic");
 			debug_tab.visible = false;
@@ -244,7 +238,6 @@ namespace IBSO.Setup
 				}
 				this.pages.visible_child_name = "general";
 			});
-#endif
 			this.pages.add_titled_with_icon(about_page, "about", "About",
 				"help-about-symbolic");
 
@@ -375,9 +368,7 @@ namespace IBSO.Setup
 			this.banner("");
 			this.pages.get_child_by_name("general").sensitive = this.engine_ready;
 			this.pages.get_child_by_name("voice").sensitive = this.engine_ready;
-#if IBSO_DEBUG_RECORDINGS
 			this.pages.get_child_by_name("debug").sensitive = this.engine_ready;
-#endif
 
 			if (id == "sherpa-onnx") {
 				this.config.key_file.set_string("general", "language", "en");
@@ -395,10 +386,8 @@ namespace IBSO.Setup
 				row.config = this.config;
 				row.fill();
 			}
-#if IBSO_DEBUG_RECORDINGS
 			this.browse_row.visible =
 				((RowSwitch) this.rows.get("debug-recordings")).sw.active;
-#endif
 		}
 
 		private bool on_close_request()

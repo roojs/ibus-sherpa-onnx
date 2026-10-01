@@ -92,9 +92,9 @@ Binaries under `build/`:
 | `sherpa-onnx-mic` | `-Dcli=true` | no | CLI mic → stdout smoke test |
 | `sherpa-onnx-gtk` | `-Dgtk_demo=true` | no | GTK composer demo |
 
-Debug listen recordings and the Preferences **Debug** tab are compiled in.
-The tab stays hidden until **Turn debugging on** (under Mute speakers while
-listening). `-Ddebug_recordings=false` leaves those sources out of the build.
+The Preferences **Debug** tab stays hidden until **Turn debugging on** (under
+Mute speakers while listening). That switch also enables the cache debug log.
+**Save debug recordings** on the Debug tab writes listen sessions.
 
 Install into `/usr` (optional; for day-to-day prefer the `.deb`):
 
