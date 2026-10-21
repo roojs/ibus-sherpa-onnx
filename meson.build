@@ -81,6 +81,7 @@ executable(
   [
     'src/main.vala',
     'src/Application.vala',
+    'src/Listener.vala',
     'src/Engine.vala',
     'src/Transcriber.vala',
     'src/Capture.vala',

@@ -104,6 +104,12 @@ namespace IBSO
 		/** True when spawned by ibus-daemon (''--ibus''); skip register_component. */
 		public static bool opt_ibus = false;
 
+		/** Session-bus {@link Listener}. Kept so the well-known name stays owned. */
+		internal Listener listener;
+
+		/** {@link GLib.Bus.own_name} id for ''org.roojs.IBus.SherpaOnnx''. */
+		private uint session_name = 0;
+
 		private const GLib.OptionEntry[] options = {
 			{ "ibus", 'i', 0, OptionArg.NONE, ref opt_ibus,
 				"Executed by ibus-daemon (packaged component path)", null },
@@ -179,6 +185,23 @@ namespace IBSO
 				var engine_id = code == "en" ? "sherpa-onnx" : "sherpa-onnx-" + code;
 				factory.add_engine(engine_id, typeof(Engine));
 			}
+
+			this.listener = new Listener();
+			this.session_name = GLib.Bus.own_name(GLib.BusType.SESSION, "org.roojs.IBus.SherpaOnnx",
+				GLib.BusNameOwnerFlags.NONE,
+				(connection, name) => {
+					try {
+						connection.register_object("/org/roojs/IBus/SherpaOnnx", this.listener);
+					} catch (GLib.Error err) {
+						GLib.warning("session bus %s: %s", name, err.message);
+					}
+				},
+				(connection, name) => {
+					GLib.debug("session name owned %s id=%u", name, this.session_name);
+				},
+				(connection, name) => {
+					GLib.warning("session name lost %s", name);
+				});
 
 			if (opt_ibus) {
 				bus.request_name("org.roojs.IBus.SherpaOnnx", 0);

@@ -45,7 +45,13 @@ namespace IBSO
 		 * Process-wide recognizer + mic (IBus constructs one {@link Engine} per
 		 * text field; they all use this). Null if no pack is installed.
 		 */
-		private static Capture? shared;
+		internal static Capture? shared;
+
+		/**
+		 * Engine that last received {@link focus_in}.
+		 * {@link Listener.start} uses that context's pack.
+		 */
+		internal static Engine? last_focus;
 
 		/** {@link shared} for this context (null if this language has no pack). */
 		private Capture? transcriber;
@@ -65,8 +71,12 @@ namespace IBSO
 		/** Idle panel badge: ''en-v'', ''en-us-v''; same lang/region collapses (''ro-v''). */
 		private string panel_symbol = "en-v";
 
+		/** Process that owns {@link Application.listener}. */
+		private Application app;
+
 		construct
 		{
+			this.app = (Application) GLib.Application.get_default();
 			var id = this.engine_name;
 			if (id != null && id.has_prefix("sherpa-onnx-")) {
 				this.language = id.substring("sherpa-onnx-".length);
@@ -101,6 +111,7 @@ namespace IBSO
 		public override void focus_in()
 		{
 			base.focus_in();
+			Engine.last_focus = this;
 			var listening = this.transcriber != null && this.transcriber.listening;
 			GLib.debug("focus_in: listening=%s has_focus=%s enabled=%s engine=%s",
 				listening.to_string(), this.has_focus.to_string(), this.enabled.to_string(),
@@ -123,6 +134,9 @@ namespace IBSO
 			 */
 			var had_partial = this.saw_partial;
 			base.focus_out();
+			if (this.app.listener.active) {
+				return;
+			}
 			if (!listening || !had_partial) {
 				return;
 			}
@@ -175,6 +189,10 @@ namespace IBSO
 			GLib.debug("reset: listening=%s has_focus=%s enabled=%s engine=%s",
 				listening.to_string(), this.has_focus.to_string(), this.enabled.to_string(),
 				this.engine_name ?? "");
+			if (this.app.listener.active) {
+				base.reset();
+				return;
+			}
 			if (this.transcriber != null && this.transcriber.listening) {
 				this.update_listening(false, false, false);
 			}
@@ -206,6 +224,9 @@ namespace IBSO
 			if (prop_name != "listening") {
 				return;
 			}
+			if (this.app.listener.active) {
+				return;
+			}
 			var on = this.transcriber == null || !this.transcriber.listening;
 			GLib.debug("listening activate turn_on=%s prop_state=%u has_focus=%s enabled=%s path=%s engine=%s",
 				on.to_string(), prop_state, this.has_focus.to_string(), this.enabled.to_string(),
@@ -223,6 +244,9 @@ namespace IBSO
 				| IBus.ModifierType.MOD1_MASK | IBus.ModifierType.SUPER_MASK
 				| IBus.ModifierType.META_MASK | IBus.ModifierType.HYPER_MASK);
 			if (keyval == Engine.toggle_keyval && mods == Engine.toggle_mods) {
+				if (this.app.listener.active) {
+					return true;
+				}
 				var on = this.transcriber == null || !this.transcriber.listening;
 				this.update_listening(on, true);
 				return true;
@@ -259,6 +283,9 @@ namespace IBSO
 
 			// While listening, a real (non-accelerator) key stops + commits, then delivers.
 			if (this.transcriber != null && this.transcriber.listening) {
+				if (this.app.listener.active) {
+					return false;
+				}
 				this.update_listening(false, false);
 			}
 
@@ -273,6 +300,9 @@ namespace IBSO
 			GLib.debug("disable: listening=%s has_focus=%s enabled=%s engine=%s",
 				listening.to_string(), this.has_focus.to_string(), this.enabled.to_string(),
 				this.engine_name ?? "");
+			if (this.app.listener.active) {
+				return;
+			}
 			if (this.transcriber != null && this.transcriber.listening) {
 				this.update_listening(false, false);
 				return;
@@ -286,6 +316,11 @@ namespace IBSO
 		private void ensure_transcriber()
 		{
 			Engine.config = Config.load();
+			if (this.app.listener.active && Engine.shared != null) {
+				this.transcriber = Engine.shared;
+				this.transcriber.config = Engine.config;
+				return;
+			}
 			var pack = "";
 			try {
 				pack = Engine.config.packs.get_string("packs", this.language);
@@ -346,12 +381,9 @@ namespace IBSO
 				return;
 			}
 
-			var app = GLib.Application.get_default();
-			if (app != null) {
-				var note = new GLib.Notification("Sherpa ONNX");
-				note.set_body("Loading speech model (" + this.language + ")...");
-				app.send_notification("sherpa-onnx-loading", note);
-			}
+			var note = new GLib.Notification("Sherpa ONNX");
+			note.set_body("Loading speech model (" + this.language + ")...");
+			this.app.send_notification("sherpa-onnx-loading", note);
 			if (Engine.shared != null) {
 				if (Engine.shared.listening) {
 					Engine.shared.stop();
@@ -394,6 +426,10 @@ namespace IBSO
 		public void on_partial(string text)
 		{
 			if (this.transcriber == null || !this.transcriber.listening) {
+				return;
+			}
+			if (this.app.listener.active) {
+				this.app.listener.text(text, this.app.listener.position, true);
 				return;
 			}
 			this.saw_partial = true;
@@ -466,6 +502,16 @@ namespace IBSO
 				}
 			}
 
+			if (this.app.listener.active) {
+				if (stop) {
+					commit = text + " ";
+				}
+				this.hide_preedit_text();
+				if (commit != "") {
+					this.app.listener.text(commit, this.app.listener.position, false);
+				}
+				return;
+			}
 			if (commit != "") {
 				this.commit_text(new IBus.Text.from_string(commit));
 			}
@@ -519,7 +565,7 @@ namespace IBSO
 		 * @param notify emit the listening desktop notification
 		 * @param commit_pending when stopping, commit the last partial (default true)
 		 */
-		private void update_listening(bool listening, bool notify, bool commit_pending = true)
+		internal void update_listening(bool listening, bool notify, bool commit_pending = true)
 		{
 			if (listening) {
 				this.ensure_transcriber();
@@ -528,6 +574,13 @@ namespace IBSO
 				return;
 			}
 			if (listening == this.transcriber.listening) {
+				if (this.app.listener.active && listening) {
+					this.stop_preedit_animation();
+					this.saw_partial = false;
+					this.update_preedit_text(new IBus.Text.from_string(""), 0, false);
+					this.hide_preedit_text();
+					this.transcriber.engine = this;
+				}
 				return;
 			}
 			if (listening) {
@@ -588,6 +641,9 @@ namespace IBSO
 
 		private void start_preedit_animation()
 		{
+			if (this.app.listener.active) {
+				return;
+			}
 			this.stop_preedit_animation();
 			if (!Engine.config.key_file.get_boolean("general", "preedit-animation")) {
 				var hint = "Listening...";
@@ -643,8 +699,7 @@ namespace IBSO
 			if (!Engine.config.key_file.get_boolean("general", "notifications")) {
 				return;
 			}
-			var app = GLib.Application.get_default();
-			if (app == null || this.transcriber == null) {
+			if (this.transcriber == null) {
 				return;
 			}
 			var note = new GLib.Notification("Sherpa ONNX");
@@ -653,7 +708,7 @@ namespace IBSO
 			} else {
 				note.set_body("Mic off");
 			}
-			app.send_notification("sherpa-onnx-listening", note);
+			this.app.send_notification("sherpa-onnx-listening", note);
 		}
 
 		/**
@@ -662,15 +717,11 @@ namespace IBSO
 		 */
 		private void notify_no_model()
 		{
-			var app = GLib.Application.get_default();
-			if (app == null) {
-				return;
-			}
 			var note = new GLib.Notification("Sherpa ONNX");
 			note.set_body("No speech model for " + this.language);
 			note.set_default_action("app.open-preferences");
 			note.add_button("Open Preferences", "app.open-preferences");
-			app.send_notification("sherpa-onnx-no-model", note);
+			this.app.send_notification("sherpa-onnx-no-model", note);
 		}
 	}
 }
