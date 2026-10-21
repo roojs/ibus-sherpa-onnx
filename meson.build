@@ -1,7 +1,7 @@
 project(
   'ibus-sherpa-onnx',
   ['c', 'cpp', 'vala'],
-  version: '0.3.8',
+  version: '0.3.9',
   meson_version: '>= 1.0.0',
   default_options: [
     'warning_level=1',
@@ -256,6 +256,19 @@ install_data(
 )
 
 install_emptydir(get_option('datadir') / 'ibus-sherpa-onnx' / 'models')
+
+# Example client. Ships with the package; not on PATH.
+executable(
+  'ibus-sherpa-onnx-dbus',
+  'src/dbus/main.vala',
+  dependencies: [
+    glib_dep,
+    gobject_dep,
+    gtk_dep,
+  ],
+  install: true,
+  install_dir: get_option('datadir') / 'ibus-sherpa-onnx' / 'examples',
+)
 
 # Sideline: GTK composer demo (off by default; not packaged).
 if get_option('gtk_demo')

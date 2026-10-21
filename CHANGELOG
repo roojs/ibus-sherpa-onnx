@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.9 - 2026-10-21
+
+- Another app can start a listen on the session bus
+  (`org.roojs.IBus.SherpaOnnx`) and take the transcript on the Text
+  signal. IBus does not commit that text, and the listen hotkey does
+  not stop it. Stop is the only way to end it.
+- The example window is
+  `/usr/share/ibus-sherpa-onnx/examples/ibus-sherpa-onnx-dbus`.
+
 ## 0.3.8 - 2026-10-01
 
 - Debug logs are no longer written on every run. They go to

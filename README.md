@@ -84,6 +84,10 @@ your input method, and restarts IBus.
 
 **Super+Space** still switches between input methods if you have more than one.
 
+## From your own app
+
+The engine can stream a listen to your process instead of the focused field. See [docs/dbus.md](docs/dbus.md). The installed window is `/usr/share/ibus-sherpa-onnx/examples/ibus-sherpa-onnx-dbus`.
+
 ## Uninstall
 
 **Ubuntu / Debian:**

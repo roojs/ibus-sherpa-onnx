@@ -76,7 +76,7 @@ meson setup build
 ninja -C build
 ```
 
-Default build is the IBus engine + Preferences only. Optional sideline demos:
+Default build is the IBus engine, Preferences, and the D-Bus example. Optional sideline demos:
 
 ```bash
 meson setup build -Dcli=true -Dgtk_demo=true
@@ -89,6 +89,7 @@ Binaries under `build/`:
 | --- | --- | --- | --- |
 | `ibus-engine-sherpa-onnx` | yes | yes | IBus engine |
 | `ibus-setup-sherpa-onnx` | yes | yes | Preferences / model download |
+| `ibus-sherpa-onnx-dbus` | yes | `/usr/share/ibus-sherpa-onnx/examples/` | Session-bus listen example |
 | `sherpa-onnx-mic` | `-Dcli=true` | no | CLI mic → stdout smoke test |
 | `sherpa-onnx-gtk` | `-Dgtk_demo=true` | no | GTK composer demo |
 
