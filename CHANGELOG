@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.10 - 2026-12-24
+
+- Requires sherpa-onnx 2.0.4 or newer. Install that library with this
+  engine; a 1.13.x runtime will not load it.
+
 ## 0.3.9 - 2026-10-21
 
 - Another app can start a listen on the session bus

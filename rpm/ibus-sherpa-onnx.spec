@@ -4,7 +4,7 @@
 # https://github.com/roojs/sherpa-onnx/releases
 
 Name:           ibus-sherpa-onnx
-Version:        0.3.9
+Version:        0.3.10
 Release:        1%{?dist}
 Summary:        IBus speech dictation engine using sherpa-onnx
 License:        LGPLv3+
@@ -90,6 +90,9 @@ fi
 %{_datadir}/polkit-1/actions/org.roojs.ibus-sherpa-onnx.policy
 
 %changelog
+* Thu Dec 24 2026 Alan Knowles <alan@roojs.com> - 0.3.10-1
+- Require sherpa-onnx 2.0.4 or newer.
+
 * Wed Oct 21 2026 Alan Knowles <alan@roojs.com> - 0.3.9-1
 - Session-bus listen example under /usr/share/ibus-sherpa-onnx/examples.
 
