@@ -30,11 +30,11 @@ BuildRequires:  libicu-devel
 BuildRequires:  libgee-devel
 BuildRequires:  at-spi2-core-devel
 BuildRequires:  rapidfuzz-cpp-devel
-BuildRequires:  libsherpa-onnx-c-api-devel
+BuildRequires:  libsherpa-onnx-c-api-devel >= 2.0.4
 BuildRequires:  chrpath
 
 Requires:       ibus
-Requires:       libsherpa-onnx-c-api
+Requires:       libsherpa-onnx-c-api >= 2.0.4
 Requires:       gstreamer1-plugins-good
 Requires:       gstreamer1-plugins-base
 Requires:       gstreamer1-plugin-pipewire

@@ -21,7 +21,7 @@ Build-Depends: debhelper-compat (= 13),
                libgee-0.8-dev,
                libatspi2.0-dev,
                librapidfuzz-cpp-dev,
-               libsherpa-onnx-c-api-dev
+               libsherpa-onnx-c-api-dev (>= 2.0.4)
 Standards-Version: 4.6.2
 Homepage: https://github.com/roojs/ibus-sherpa-onnx
 Vcs-Browser: https://github.com/roojs/ibus-sherpa-onnx
@@ -33,7 +33,7 @@ Architecture: any
 Depends: ${shlibs:Depends},
          ${misc:Depends},
          ibus,
-         libsherpa-onnx-c-api1,
+         libsherpa-onnx-c-api1 (>= 2.0.4),
          gstreamer1.0-plugins-good,
          gstreamer1.0-plugins-base,
          gstreamer1.0-pipewire | gstreamer1.0-pulseaudio,

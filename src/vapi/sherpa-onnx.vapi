@@ -34,6 +34,12 @@ namespace SherpaOnnx
 		public unowned string? model;
 	}
 
+	[CCode (cname = "SherpaOnnxKaldiModelConfig", has_type_id = false)]
+	public struct KaldiModelConfig
+	{
+		public unowned string? model_dir;
+	}
+
 	[CCode (cname = "SherpaOnnxOnlineModelConfig", has_type_id = false)]
 	public struct OnlineModelConfig
 	{
@@ -51,6 +57,7 @@ namespace SherpaOnnx
 		public int32 tokens_buf_size;
 		public OnlineNemoCtcModelConfig nemo_ctc;
 		public OnlineToneCtcModelConfig t_one_ctc;
+		public KaldiModelConfig kaldi;
 	}
 
 	[CCode (cname = "SherpaOnnxFeatureConfig", has_type_id = false)]

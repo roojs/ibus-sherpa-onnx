@@ -61,13 +61,13 @@ Preferences installs models into `/usr/share/...` via polkit (`pkexec` / `polkit
 
 ### sherpa-onnx (not in the Ubuntu archive)
 
-Download from [roojs/sherpa-onnx releases](https://github.com/roojs/sherpa-onnx/releases):
+Download from [roojs/sherpa-onnx releases](https://github.com/roojs/sherpa-onnx/releases). This tree needs **2.0.4** or newer (`pkg-config --modversion sherpa-onnx`):
 
 ```bash
 sudo dpkg -i libsherpa-onnx-c-api1_*.deb libsherpa-onnx-c-api-dev_*.deb
 ```
 
-`pkg-config --exists sherpa-onnx` should succeed after that. Runtime package alone is enough to *run* a built engine; `-dev` is required to *compile*.
+`pkg-config --exists sherpa-onnx` should succeed after that. Runtime package alone is enough to *run* a built engine; `-dev` is required to *compile*. Rebuild the engine after upgrading the library: 2.0.4 grew `SherpaOnnxOnlineModelConfig`.
 
 ## Build (developer tree)
 
@@ -152,7 +152,7 @@ sudo dpkg -r ibus-sherpa-onnx
 
 ## Fedora RPM (local)
 
-Spec: [`rpm/ibus-sherpa-onnx.spec`](rpm/ibus-sherpa-onnx.spec). Needs `libsherpa-onnx-c-api` + `-devel` from [sherpa-onnx releases](https://github.com/roojs/sherpa-onnx/releases) first.
+Spec: [`rpm/ibus-sherpa-onnx.spec`](rpm/ibus-sherpa-onnx.spec). Needs `libsherpa-onnx-c-api` + `-devel` **2.0.4+** from [sherpa-onnx releases](https://github.com/roojs/sherpa-onnx/releases) first.
 
 ```bash
 ver="$(scripts/sync-changelog.sh version)"
@@ -185,6 +185,6 @@ scripts/release.sh    # verifies, tags vX.Y.Z, pushes → CI
 
 1. Plucky-class host (or matching container) for Debian; Fedora 44-class for RPM
 2. Build tools + `-dev` / `-devel` packages
-3. `libsherpa-onnx-c-api` (+ devel) via `dpkg -i` / `dnf install`
+3. `libsherpa-onnx-c-api` (+ devel) **2.0.4+** via `dpkg -i` / `dnf install`
 4. `meson setup build && ninja -C build` **or** package build
 5. Install engine package, fetch/select a model, `ibus restart`
